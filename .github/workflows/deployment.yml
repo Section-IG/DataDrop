@@ -23,6 +23,7 @@ jobs:
           hub: ${{ secrets.VPN_HUB }}
           username: ${{ secrets.VPN_USERNAME }}
           password: ${{ secrets.VPN_PASSWORD }}
+          authentication_method: radius
           server_ca: ${{ secrets.VPN_SERVER_CA }}
 
       - name: Deploy bot to production
