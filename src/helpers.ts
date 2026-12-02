@@ -1,5 +1,6 @@
 import * as fsp from "node:fs/promises";
 import * as path from "node:path";
+import { pathToFileURL } from "node:url";
 
 import { ConsoleLogger, type DefaultLogger } from "@hunteroi/advanced-logger";
 
@@ -27,7 +28,7 @@ export async function readFilesFrom<T>(
 
             logger.debug(`Lecture du fichier ${filePath}`);
 
-            const props = await import(filePath);
+            const props = await import(pathToFileURL(filePath).href);
             callback(file.replace(".ts", ""), props.default as T);
         }
     } catch (err) {
