@@ -383,6 +383,7 @@ export class DatadropClient extends Client {
                 }
             },
             this.logger,
+            import.meta.dirname,
         );
     }
 
@@ -397,6 +398,7 @@ export class DatadropClient extends Client {
                 this.commands.set(props.data.name, props);
             },
             this.logger,
+            import.meta.dirname,
         );
     }
 

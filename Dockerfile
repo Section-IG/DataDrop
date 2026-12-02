@@ -5,7 +5,7 @@ WORKDIR /app
 COPY . .
 
 RUN apk --no-cache add curl \
-    && npm install -g yarn \
+    && npm install --ignore-scripts -g yarn@1.22.22 \
     && yarn install --frozen-lockfile \
     && yarn env-gen \
     && curl -fsS https://dotenvx.sh/install.sh | sh

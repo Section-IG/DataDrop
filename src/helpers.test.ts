@@ -85,6 +85,23 @@ describe("readFilesFrom", () => {
         assert.equal(called, false);
         assert.equal(errors.length, 1);
     });
+
+    it("does not read a directory outside the allowed root", async () => {
+        const { logger, errors } = createLogger();
+        let called = false;
+
+        await readFilesFrom(
+            root,
+            () => {
+                called = true;
+            },
+            logger,
+            path.join(root, "nested"),
+        );
+
+        assert.equal(called, false);
+        assert.equal(errors.length, 1);
+    });
 });
 
 describe("bindEvents (real events directory)", () => {
@@ -105,6 +122,7 @@ describe("bindEvents (real events directory)", () => {
                 }
             },
             logger,
+            path.dirname(eventDirectory),
         );
         return bound;
     }
