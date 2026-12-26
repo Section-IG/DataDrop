@@ -22,6 +22,8 @@ async function guildMemberAdd(client: DatadropClient, member: GuildMember) {
         `L'utilisateur <${member.displayName} a rejoint le serveur.`,
     );
 
+    const config = await client.getConfig(member.guild.id);
+    if (!config) return;
     const {
         announce,
         informationsChannelid,
@@ -30,7 +32,7 @@ async function guildMemberAdd(client: DatadropClient, member: GuildMember) {
         comiteeChannelid,
         pseudoToChangeRoleId,
         roleToSelectRoleId,
-    } = client.config;
+    } = config;
     const annoncesRole = await member.guild.roles.fetch(announce.roleid);
     const pseudoToChangeRole =
         await member.guild.roles.fetch(pseudoToChangeRoleId);

@@ -15,8 +15,9 @@ async function guildMemberUpdate(
 ) {
     if (newMember.user.bot) return;
 
-    const { first, second, third, roleToSelectRoleId, pseudoToChangeRoleId } =
-        client.config;
+    const config = await client.getConfig(newMember.guild.id);
+    if (!config) return;
+    const { first, second, third, roleToSelectRoleId, pseudoToChangeRoleId } = config;
 
     const hasYearRole =
         newMember.roles.resolve(first.roleid) ||
