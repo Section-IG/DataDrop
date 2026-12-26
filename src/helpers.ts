@@ -1,5 +1,6 @@
 import * as fsp from "node:fs/promises";
 import * as path from "node:path";
+import { pathToFileURL } from "node:url";
 
 import { ConsoleLogger, type DefaultLogger } from "@hunteroi/advanced-logger";
 
@@ -9,26 +10,41 @@ export async function readFilesFrom<T>(
     directory: string,
     callback: (name: string, props: T) => void,
     logger: DefaultLogger = console,
+    allowedRoot: string = directory,
 ): Promise<void> {
     try {
-        logger.debug(`Lecture du répertoire ${directory}`);
+        const resolvedRoot = path.resolve(allowedRoot);
+        const resolvedDirectory = path.resolve(directory);
+        const relativeDirectory = path.relative(resolvedRoot, resolvedDirectory);
+        if (
+            relativeDirectory === ".." ||
+            relativeDirectory.startsWith(`..${path.sep}`) ||
+            path.isAbsolute(relativeDirectory)
+        ) {
+            throw new Error(
+                `Le répertoire ${resolvedDirectory} est en dehors de la racine autorisée ${resolvedRoot}`,
+            );
+        }
 
-        const files = await fsp.readdir(directory);
+        logger.debug(`Lecture du répertoire ${resolvedDirectory}`);
+
+        const files = await fsp.readdir(resolvedDirectory, {
+            withFileTypes: true,
+        });
         for (const file of files) {
-            const filePath = path.join(directory, file);
-            const stats = await fsp.stat(filePath);
+            const filePath = path.join(resolvedDirectory, file.name);
 
-            if (stats.isDirectory()) {
-                await readFilesFrom(filePath, callback, logger);
+            if (file.isDirectory()) {
+                await readFilesFrom(filePath, callback, logger, resolvedRoot);
                 continue;
             }
 
-            if (stats.isFile() && !file.endsWith(".ts")) continue;
+            if (!file.isFile() || !file.name.endsWith(".ts")) continue;
 
             logger.debug(`Lecture du fichier ${filePath}`);
 
-            const props = await import(filePath);
-            callback(file.replace(".ts", ""), props.default as T);
+            const props = await import(pathToFileURL(filePath).href);
+            callback(path.parse(file.name).name, props.default as T);
         }
     } catch (err) {
         logger.error(getErrorMessage(err));
